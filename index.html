@@ -55,8 +55,8 @@ body{background:var(--bg-tertiary);min-height:100vh;font-family:var(--sans);colo
 .btn-danger{color:#A32D2D}
 .btn-borrow{background:#EEEDFE;color:#3C3489;border-color:#AFA9EC;font-size:12px;padding:4px 10px}
 .btn-borrow:hover{background:#AFA9EC}
-.tabs{display:flex;border-bottom:.5px solid var(--border-faint);margin-bottom:1rem}
-.tab{padding:8px 16px;font-size:14px;cursor:pointer;color:var(--text-secondary);border-bottom:2px solid transparent;background:none;border-top:none;border-left:none;border-right:none}
+.tabs{display:flex;border-bottom:.5px solid var(--border-faint);margin-bottom:1rem;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.tab{flex:0 0 auto;white-space:nowrap;padding:8px 16px;font-size:14px;cursor:pointer;color:var(--text-secondary);border-bottom:2px solid transparent;background:none;border-top:none;border-left:none;border-right:none}
 .tab.active{color:var(--text-primary);border-bottom-color:var(--text-primary);font-weight:500}
 /* Book grid — cover layout */
 .book-grid {
@@ -197,11 +197,11 @@ body{background:var(--bg-tertiary);min-height:100vh;font-family:var(--sans);colo
       <option value="">All statuses</option>
       <option value="read">Read</option>
       <option value="reading">Currently reading</option>
-      <option value="want">Want to read</option>
+      <option value="want">Unread</option>
     </select>
     <select id="sortBy" onchange="render()">
-      <option value="author" selected>Sort: Author</option>
-      <option value="title">Sort: Title</option>
+      <option value="title" selected>Sort: Title</option>
+      <option value="author">Sort: Author</option>
       <option value="status">Sort: Status</option>
     </select>
   </div>
@@ -483,7 +483,7 @@ function logout() { sessionStorage.removeItem('owner'); isOwner = false; updateA
 
 /* ── Status badge ── */
 function statusBadge(s) {
-  const map = { read:['badge-read','Read'], reading:['badge-reading','Reading'], want:['badge-want','Want to read'] };
+  const map = { read:['badge-read','Read'], reading:['badge-reading','Reading'], want:['badge-want','Unread'] };
   const [cls,label] = map[s]||['',''];
   return `<span class="badge ${cls}">${label}</span>`;
 }
@@ -590,7 +590,7 @@ function sortBooksForCollection(list, sortBy) {
 function renderCollection() {
   const q = document.getElementById('search').value.toLowerCase();
   const fs = document.getElementById('filterStatus').value;
-  const sortBy = document.getElementById('sortBy')?.value || 'author';
+  const sortBy = document.getElementById('sortBy')?.value || 'title';
   const filtered = books.filter(b => {
     if (b.wishlist || b.status === 'recommendation') return false;
     if (q && !b.title.toLowerCase().includes(q) && !b.writer.toLowerCase().includes(q)) return false;
@@ -757,7 +757,7 @@ function openModal(mode,id) {
         </button>
       </div>
       ${!isWishlist?`<div class="fg"><label>Read status</label><select id="m-status">
-        <option value="want" ${(b.status||'want')==='want'?'selected':''}>Want to read</option>
+        <option value="want" ${(b.status||'want')==='want'?'selected':''}>Unread</option>
         <option value="reading" ${b.status==='reading'?'selected':''}>Currently reading</option>
         <option value="read" ${b.status==='read'?'selected':''}>Read</option>
         <option value="recommendation" ${b.status==='recommendation'?'selected':''}>Recommended</option>
@@ -1018,7 +1018,7 @@ function readCsvFile(file) {
 }
 function parseCSVLine(line){const res=[];let cur='',inQ=false;for(const c of line){if(c==='"')inQ=!inQ;else if(c===','&&!inQ){res.push(cur.trim());cur='';}else cur+=c;}res.push(cur.trim());return res;}
 function parseStatus(raw){if(!raw)return 'want';const r=raw.toLowerCase().trim();if(r==='v'||r==='read'||r==='done'||r==='\u2713')return 'read';if(r==='reading'||r==='in progress')return 'reading';return 'want';}
-function formatStatusForCsv(status){if(status==='read')return 'Read';if(status==='reading')return 'Reading';return 'Want to read';}
+function formatStatusForCsv(status){if(status==='read')return 'Read';if(status==='reading')return 'Reading';return 'Unread';}
 function csvCell(value){const s=String(value??'');return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;}
 function findHeaderRow(rows){for(let i=0;i<rows.length;i++){if(rows[i].some(c=>c.toLowerCase().includes('book')))return i;}return -1;}
 function colIdx(h,kws){for(let i=0;i<h.length;i++){if(kws.some(k=>h[i].includes(k)))return i;}return -1;}
