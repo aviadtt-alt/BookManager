@@ -623,7 +623,7 @@ function renderStats() {
   const total = col.length, pct = total?Math.round(read/total*100):0;
   const wc={}; col.forEach(b=>{wc[b.writer]=(wc[b.writer]||0)+1;});
   const top = Object.entries(wc).sort((a,b)=>b[1]-a[1])[0];
-  const bars=[{label:'Read',count:read,color:'#639922'},{label:'Reading',count:reading,color:'#378ADD'},{label:'Want',count:want,color:'#7F77DD'},{label:'Lent',count:lent,color:'#EF9F27'}];
+  const bars=[{label:'Read',count:read,color:'#639922'},{label:'Reading',count:reading,color:'#378ADD'},{label:'Unread',count:want,color:'#7F77DD'},{label:'Lent',count:lent,color:'#EF9F27'}];
   const max = Math.max(...bars.map(b=>b.count),1);
   document.getElementById('stats-content').innerHTML = `
     <div class="insights-grid">
