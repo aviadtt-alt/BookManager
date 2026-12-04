@@ -1025,7 +1025,7 @@ function colIdx(h,kws){for(let i=0;i<h.length;i++){if(kws.some(k=>h[i].includes(
 function exportCsv() {
   const header=['Book name','Writer','Read status','Lend status','Lend date'];
   const rows=books
-    .filter(b=>!b.wishlist)
+    .filter(b=>!b.wishlist && b.status!=='recommendation')
     .map(b=>[
       b.title||'',
       b.writer||'',
