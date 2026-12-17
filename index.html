@@ -548,6 +548,7 @@ function renderPendingRequests() {
       document.getElementById('tab-collection').style.display = 'block';
       currentTab = 'collection';
       document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active', i===0));
+      renderCollection();
     }
     return;
   }
@@ -768,6 +769,7 @@ function render() {
   else if (currentTab==='wishlist') renderWishlist();
   else if (currentTab==='stats') renderStats();
   else if (currentTab === 'recommendations') renderRecommendations();
+  else if (currentTab === 'pending') renderPendingRequests();
 }
 function switchTab(tab,el) {
   currentTab=tab;
