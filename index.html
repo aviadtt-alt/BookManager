@@ -33,17 +33,22 @@
   }
 }
 body{background:var(--bg-tertiary);min-height:100vh;font-family:var(--sans);color:var(--text-primary)}
-.app{padding:1.5rem 1rem;max-width:1000px;margin:0 auto}
+.app{padding:1.5rem 1rem;max-width:1240px;margin:0 auto}
 .topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:1.5rem}
 .topbar h1{font-size:22px;font-weight:500}
 .topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .owner-badge{font-size:12px;padding:4px 10px;border-radius:var(--radius-md);background:#EAF3DE;color:#27500A;font-weight:500}
-.stats-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:1.5rem}
+.stats-grid{display:none}
 .stat-card{background:var(--bg-secondary);border-radius:var(--radius-md);padding:.75rem 1rem}
 .stat-label{font-size:12px;color:var(--text-secondary);margin-bottom:4px}
 .stat-value{font-size:20px;font-weight:500}
 .stat-sub{font-size:11px;color:var(--text-tertiary);margin-top:2px}
 .controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+.search-wrap{position:relative;flex:2.2 1 260px;display:flex}
+.search-wrap input{flex:1;padding-right:34px}
+.search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:none;color:var(--text-tertiary);font-size:18px;line-height:1;cursor:pointer;padding:4px 6px;display:none}
+.search-clear:hover{color:var(--text-primary)}
+.controls select{flex:1 1 140px}
 .controls input,.controls select{flex:1;min-width:130px;font-size:14px;padding:8px 12px;border-radius:var(--radius-md);border:.5px solid var(--border-mid);background:var(--bg-primary);color:var(--text-primary)}
 .btn{padding:8px 14px;border-radius:var(--radius-md);border:.5px solid var(--border-mid);background:var(--bg-primary);color:var(--text-primary);cursor:pointer;font-size:14px;white-space:nowrap;transition:background .15s}
 .btn:hover{background:var(--bg-secondary)}
@@ -58,6 +63,10 @@ body{background:var(--bg-tertiary);min-height:100vh;font-family:var(--sans);colo
 .tabs{display:flex;border-bottom:.5px solid var(--border-faint);margin-bottom:1rem;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 .tab{flex:0 0 auto;white-space:nowrap;padding:8px 16px;font-size:14px;cursor:pointer;color:var(--text-secondary);border-bottom:2px solid transparent;background:none;border-top:none;border-left:none;border-right:none}
 .tab.active{color:var(--text-primary);border-bottom-color:var(--text-primary);font-weight:500}
+.tab-count{margin-left:5px;color:var(--text-tertiary);font-size:12px;font-weight:400}
+.tab-count::before{content:"("}
+.tab-count::after{content:")"}
+.tab-count:empty{display:none}
 /* Book grid — cover layout */
 .book-grid {
   display: grid;
@@ -84,18 +93,26 @@ body{background:var(--bg-tertiary);min-height:100vh;font-family:var(--sans);colo
 .cover-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg-secondary);font-size:11px;color:var(--text-tertiary)}
 .book-body{padding:.75rem 1rem;display:flex;flex-direction:column;gap:5px;flex:1}
 .book-title{font-weight:500;font-size:14px;line-height:1.3}
+.book-body.rtl .book-title,.book-body.rtl .book-author,.book-body.rtl .book-notes{text-align:right;direction:rtl}
 .book-author{font-size:12px;color:var(--text-secondary)}
-.book-meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px}
+.book-meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px;justify-content:flex-start}
 .badge{font-size:10px;padding:2px 7px;border-radius:var(--radius-md);font-weight:500}
 .badge-read{background:#EAF3DE;color:#27500A}
 .badge-reading{background:#E6F1FB;color:#0C447C}
 .badge-want{background:#EEEDFE;color:#3C3489}
 .badge-wishlist{background:#FAEEDA;color:#633806}
 .badge-lent{background:#FAEEDA;color:#633806}
-.lent-info{font-size:11px;color:var(--text-secondary)}
+.lent-info{font-size:11px;color:var(--text-secondary);text-align:left;direction:ltr}
 .book-notes{font-size:11px;color:var(--text-secondary);font-style:italic}
 .book-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;border-top:.5px solid var(--border-faint);padding-top:7px}
 .empty{text-align:center;padding:3rem 1rem;color:var(--text-secondary);font-size:15px}
+.pending-box{background:var(--bg-secondary);border:.5px solid var(--border-mid);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:1rem}
+.pending-box h3{font-size:14px;font-weight:600;margin-bottom:.6rem}
+.pending-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:.5rem 0;border-top:.5px solid var(--border-faint);font-size:13px}
+.pending-row:first-of-type{border-top:none}
+.pending-main{flex:1 1 240px}
+.pending-cover{width:44px;height:66px;object-fit:cover;border-radius:4px;flex-shrink:0;background:var(--bg-tertiary)}
+.pending-sub{color:var(--text-secondary);font-size:12px}
 .section-label{font-size:12px;font-weight:500;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.05em;margin:1.25rem 0 .6rem}
 .chart-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px}
 .chart-row-label{width:110px;color:var(--text-secondary);text-align:right;flex-shrink:0}
@@ -133,6 +150,11 @@ body{background:var(--bg-tertiary);min-height:100vh;font-family:var(--sans);colo
 .setup-banner code{font-family:var(--mono);font-size:11px;background:rgba(255,255,255,.6);padding:1px 5px;border-radius:4px}
 .spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--border-mid);border-top-color:var(--text-primary);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
 @keyframes spin{to{transform:rotate(360deg)}}
+.skel-card{background:var(--bg-primary);border:.5px solid var(--border-faint);border-radius:var(--radius-lg);overflow:hidden}
+.skel-cover{width:100%;aspect-ratio:2/3;background:var(--bg-tertiary);animation:skel-pulse 1.2s ease-in-out infinite}
+.skel-line{height:12px;border-radius:6px;background:var(--bg-tertiary);margin:12px 14px 0;animation:skel-pulse 1.2s ease-in-out infinite}
+.skel-line.short{width:55%;margin-bottom:16px}
+@keyframes skel-pulse{0%,100%{opacity:1}50%{opacity:.45}}
 @media (max-width: 500px) {
   .app {
     padding: 1rem 0.5rem; /* Reduce side padding so books have more room */
@@ -183,16 +205,17 @@ body{background:var(--bg-tertiary);min-height:100vh;font-family:var(--sans);colo
 <div class="stats-grid" id="stats-grid"></div>
 
 <div class="tabs">
-  <button class="tab active" onclick="switchTab('collection',this)">Collection</button>
-  <button class="tab" onclick="switchTab('lent',this)">Lent out</button>
-  <button class="tab" onclick="switchTab('wishlist',this)">Wishlist</button>
+  <button class="tab active" onclick="switchTab('collection',this)">Collection<span class="tab-count" id="count-collection"></span></button>
+  <button class="tab" onclick="switchTab('lent',this)">Lent out<span class="tab-count" id="count-lent"></span></button>
+  <button class="tab" onclick="switchTab('wishlist',this)">Wishlist<span class="tab-count" id="count-wishlist"></span></button>
   <button class="tab" onclick="switchTab('recommendations',this)">Recommendations</button>
+  <button class="tab" id="tab-btn-pending" style="display:none" onclick="switchTab('pending',this)">Pending<span class="tab-count" id="count-pending"></span></button>
   <button class="tab" onclick="switchTab('stats',this)">Statistics</button>
 </div>
 
 <div id="tab-collection">
   <div class="controls">
-    <input type="text" id="search" placeholder="Search by title or writer..." oninput="render()">
+    <div class="search-wrap"><input type="text" id="search" placeholder="Search by title or author..." oninput="document.getElementById('search-clear').style.display=this.value?'block':'none';render()"><button class="search-clear" id="search-clear" title="Clear search" onclick="const i=document.getElementById('search');i.value='';this.style.display='none';render();i.focus()">&times;</button></div>
     <select id="filterStatus" onchange="render()">
       <option value="">All statuses</option>
       <option value="read">Read</option>
@@ -205,11 +228,12 @@ body{background:var(--bg-tertiary);min-height:100vh;font-family:var(--sans);colo
       <option value="status">Sort: Status</option>
     </select>
   </div>
-  <div id="book-list"></div>
+  <div id="book-list"><div class="book-grid" aria-label="Loading books"><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div></div></div>
 </div>
 <div id="tab-lent" style="display:none"><div id="lent-list"></div></div>
 <div id="tab-wishlist" style="display:none"><div id="wishlist-list"></div></div>
 <div id="tab-recommendations" style="display:none"><div id="recommendations-list"></div></div>
+<div id="tab-pending" style="display:none"><div id="pending-requests"></div></div>
 <div id="tab-stats" style="display:none"><div id="stats-content"></div></div>
 <div id="modal-root"></div>
 <form name="borrow-request" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" hidden>
@@ -234,7 +258,7 @@ const OWNER_EMAIL      = 'aviadtt@gmail.com';
 
 /* ══════════════════════════════════════════════════════ */
 
-let db = null, isOwner = false, books = [], currentTab = 'collection', csvFileContent = null;
+let db = null, isOwner = false, books = [], currentTab = 'collection', csvFileContent = null, booksLoaded = false;
 let pendingCover = null, coverFetchTimer = null;
 
 /* ── Theme Toggle Logic ── */
@@ -280,7 +304,7 @@ async function loadFromSupabase() {
   try {
     const { data, error } = await db.from('books').select('*').order('id');
     if (error) throw error;
-    books = (data||[]).map(dbToBook); render();
+    books = (data||[]).map(dbToBook); booksLoaded = true; render();
   } catch(e) { console.warn('Supabase load failed:', e); loadFromLocalStorage(); }
 }
 async function booksWrite(payload) {
@@ -301,16 +325,16 @@ async function saveToSupabase(book) { await booksWrite({ action: 'upsert', book:
 async function deleteFromSupabase(id) { await booksWrite({ action: 'delete', id }); }
 function bookToDb(b) {
   return { id:b.id, title:b.title, writer:b.writer, status:b.status, notes:b.notes,
-    cover:b.cover||null, lent:b.lent, lent_to:b.lentTo, lent_date:b.lentDate, wishlist:b.wishlist, recommended_by: b.recommendedBy };
+    cover:b.cover||null, lent:b.lent, lent_to:b.lentTo, lent_date:b.lentDate, wishlist:b.wishlist, recommended_by: b.recommendedBy, finished_date: b.finishedDate||null };
 }
 function dbToBook(r) {
   return { id:r.id, title:r.title, writer:r.writer, status:r.status, notes:r.notes||'',
-    cover:r.cover||null, lent:r.lent||false, lentTo:r.lent_to||'', lentDate:r.lent_date||'', wishlist:r.wishlist||false, recommendedBy: r.recommended_by || '' };
+    cover:r.cover||null, lent:r.lent||false, lentTo:r.lent_to||'', lentDate:r.lent_date||'', wishlist:r.wishlist||false, recommendedBy: r.recommended_by || '', finishedDate: r.finished_date||'' };
 }
 const LS_KEY = 'bookshelf_v6';
 function loadFromLocalStorage() {
   try { const d = localStorage.getItem(LS_KEY); if (d) books = JSON.parse(d); } catch(e) {}
-  render();
+  booksLoaded = true; render();
 }
 function saveToLocalStorage() { try { localStorage.setItem(LS_KEY, JSON.stringify(books)); } catch(e) {} }
 async function persistSave(book) { if (db) await saveToSupabase(book); else saveToLocalStorage(); }
@@ -485,14 +509,131 @@ function updateAuthUI() {
     aa.innerHTML = `<button class="btn btn-ghost" onclick="openModal('login')">Owner login</button>`;
   }
   render();
+  loadPendingRequests();
 }
 function logout() { sessionStorage.removeItem('owner-token'); isOwner = false; updateAuthUI(); }
 
+/* ── Pending borrow requests (owner only) ── */
+let pendingRequests = [];
+async function ownerAction(payload) {
+  const token = sessionStorage.getItem('owner-token') || '';
+  const res = await fetch('/.netlify/functions/books-write', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+    body: JSON.stringify(payload)
+  });
+  if (res.status === 401) { logout(); throw new Error('Session expired.'); }
+  if (!res.ok) throw new Error('Request failed (' + res.status + ').');
+  return res.json().catch(() => ({}));
+}
+async function loadPendingRequests() {
+  const box = document.getElementById('pending-requests');
+  if (!isOwner) { pendingRequests = []; renderPendingRequests(); return; }
+  try {
+    const data = await ownerAction({ action: 'list-requests' });
+    pendingRequests = data.requests || [];
+  } catch(e) { pendingRequests = []; }
+  renderPendingRequests();
+}
+function renderPendingRequests() {
+  const box = document.getElementById('pending-requests');
+  if (!box) return;
+  const tabBtn = document.getElementById('tab-btn-pending');
+  if (tabBtn) tabBtn.style.display = isOwner ? '' : 'none';
+  const cnt = document.getElementById('count-pending');
+  if (cnt) cnt.textContent = pendingRequests.length || '';
+  if (!isOwner) {
+    box.innerHTML = '';
+    if (currentTab === 'pending') {
+      document.getElementById('tab-pending').style.display = 'none';
+      document.getElementById('tab-collection').style.display = 'block';
+      currentTab = 'collection';
+      document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active', i===0));
+      renderCollection();
+    }
+    return;
+  }
+  if (!pendingRequests.length) {
+    box.innerHTML = '<div class="empty">No pending borrow requests.</div>';
+    return;
+  }
+  box.innerHTML = '<div class="pending-box"><h3>Pending borrow requests (' + pendingRequests.length + ')</h3></div>';
+  const inner = box.firstElementChild;
+  for (const r of pendingRequests) {
+    const row = document.createElement('div');
+    row.className = 'pending-row';
+    const main = document.createElement('div');
+    main.className = 'pending-main';
+    const when = r.created_at ? new Date(r.created_at).toLocaleDateString('en-GB') : '';
+    const title = document.createElement('strong'); title.textContent = r.book_title || '';
+    const sub = document.createElement('div'); sub.className = 'pending-sub';
+    sub.textContent = 'Requested by ' + (r.requester_name || '') +
+      (r.contact ? ' · ' + r.contact : '') + (when ? ' · ' + when : '') +
+      (r.message ? ' · "' + r.message + '"' : '');
+    main.append(title, sub);
+    const bk = books.find(x => x.id === r.book_id) ||
+               books.find(x => x.title === r.book_title && !x.wishlist);
+    let coverEl;
+    if (bk && bk.cover) {
+      coverEl = document.createElement('img');
+      coverEl.className = 'pending-cover'; coverEl.src = bk.cover; coverEl.alt = '';
+      coverEl.loading = 'lazy';
+    } else {
+      coverEl = document.createElement('div');
+      coverEl.className = 'pending-cover';
+    }
+    const lend = document.createElement('button');
+    lend.className = 'btn btn-sm btn-primary'; lend.textContent = 'Mark as lent';
+    lend.onclick = () => fulfillRequest(r.id);
+    const dismiss = document.createElement('button');
+    dismiss.className = 'btn btn-sm btn-ghost'; dismiss.textContent = 'Dismiss';
+    dismiss.onclick = () => dismissRequest(r.id);
+    row.append(coverEl, main, lend, dismiss);
+    inner.appendChild(row);
+  }
+}
+async function fulfillRequest(reqId) {
+  const r = pendingRequests.find(x => x.id === reqId);
+  if (!r) return;
+  const b = books.find(x => x.id === r.book_id) ||
+            books.find(x => x.title === r.book_title && !x.wishlist);
+  if (b) {
+    b.lent = true; b.lentTo = r.requester_name || '';
+    b.lentDate = new Date().toISOString().slice(0, 10);
+    await persistSave(b);
+  }
+  await ownerAction({ action: 'delete-request', id: reqId }).catch(() => {});
+  pendingRequests = pendingRequests.filter(x => x.id !== reqId);
+  renderPendingRequests(); render();
+}
+async function dismissRequest(reqId) {
+  await ownerAction({ action: 'delete-request', id: reqId }).catch(() => {});
+  pendingRequests = pendingRequests.filter(x => x.id !== reqId);
+  renderPendingRequests();
+}
+
 /* ── Status badge ── */
-function statusBadge(s) {
+function parseBookDate(v) {
+  if (!v) return null;
+  const s = String(v).trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return new Date(+m[1], +m[2]-1, +m[3]);
+  m = s.match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{2,4})$/);
+  if (m) { let y = +m[3]; if (y < 100) y += 2000; return new Date(y, +m[2]-1, +m[1]); }
+  return null;
+}
+function fmtDate(iso) {
+  const d = parseBookDate(iso);
+  if (!d) return iso || '';
+  const p = n => String(n).padStart(2,'0');
+  return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`;
+}
+function statusBadge(s, b) {
   const map = { read:['badge-read','Read'], reading:['badge-reading','Reading'], want:['badge-want','Unread'] };
   const [cls,label] = map[s]||['',''];
-  return `<span class="badge ${cls}">${label}</span>`;
+  const tip = (s==='read' && b && b.finishedDate)
+    ? ` title="Finished ${fmtDate(b.finishedDate)}" style="cursor:help"` : '';
+  return `<span class="badge ${cls}"${tip}>${label}</span>`;
 }
 
 /* ── Book card ── */
@@ -522,7 +663,16 @@ function coverHtml(b) {
 
 /* ── Book card ── */
 function bookCard(b) {
-  const lentInfo = b.lent ? `<div class="lent-info">Lent to <strong>${b.lentTo}</strong>${b.lentDate?' &middot; '+b.lentDate:''}</div>` : '';
+  let lentAge = '';
+  if (b.lent && b.lentDate) {
+    const lentAt = parseBookDate(b.lentDate);
+    const days = lentAt ? Math.floor((Date.now() - lentAt) / 86400000) : -1;
+    if (days >= 0) {
+      const label = days === 0 ? 'today' : days === 1 ? '1 day' : days + ' days';
+      lentAge = ` &middot; <span dir="ltr"${days > 60 ? ' style="color:#B45309;font-weight:600"' : ''}>${label} out</span>`;
+    }
+  }
+  const lentInfo = b.lent ? `<div class="lent-info" dir="ltr">Lent to <strong><bdi>${b.lentTo}</bdi></strong>${b.lentDate?'<br><span dir="ltr">'+fmtDate(b.lentDate)+lentAge+'</span>':''}</div>` : '';
   const recInfo = b.recommendedBy ? `<div class="lent-info">Recommended by: <strong>${b.recommendedBy}</strong></div>` : '';
 
   const borrowBtn = (!b.wishlist && b.status !== 'recommendation')
@@ -547,12 +697,13 @@ function bookCard(b) {
   } else if (b.status === 'recommendation') {
     badgeHtml = '<span class="badge badge-reading">Recommendation</span>';
   } else {
-    badgeHtml = statusBadge(b.status);
+    badgeHtml = statusBadge(b.status, b);
   }
 
+  const hebrewMeta = /[\u0590-\u05FF]/.test((b.title||'') + (b.writer||''));
   return `<div class="book-card${b.lent?' lent':''}">
     <div class="book-cover-wrap">${coverHtml(b)}</div>
-    <div class="book-body">
+    <div class="book-body${hebrewMeta?' rtl':''}">
       <div class="book-title">${b.title}</div>
       <div class="book-author">${b.writer}</div>
       <div class="book-meta">
@@ -594,7 +745,16 @@ function sortBooksForCollection(list, sortBy) {
   return items;
 }
 
+function skeletonHtml() {
+  return '<div class="book-grid" aria-label="Loading books">' +
+    '<div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div>'.repeat(12) +
+    '</div>';
+}
 function renderCollection() {
+  if (!booksLoaded) {
+    document.getElementById('book-list').innerHTML = skeletonHtml();
+    return;
+  }
   const q = document.getElementById('search').value.toLowerCase();
   const fs = document.getElementById('filterStatus').value;
   const sortBy = document.getElementById('sortBy')?.value || 'title';
@@ -610,7 +770,7 @@ function renderCollection() {
     : '<div class="empty">No books found.</div>';
 }
 function renderLent() {
-  const lent = books.filter(b => b.lent);
+  const lent = books.filter(b => b.lent).sort((a,b)=>((parseBookDate(a.lentDate)||new Date(8640000000000000))-(parseBookDate(b.lentDate)||new Date(8640000000000000))));
   document.getElementById('lent-list').innerHTML = lent.length
     ? `<div class="book-grid">${lent.map(bookCard).join('')}</div>`
     : '<div class="empty">No books currently lent out.</div>';
@@ -644,14 +804,10 @@ function renderStats() {
 }
 function renderTopStats() {
   const col = books.filter(b=>!b.wishlist && b.status !== 'recommendation');
-  const read = col.filter(b=>b.status==='read').length;
-  const pct = col.length?Math.round(read/col.length*100):0;
-  document.getElementById('stats-grid').innerHTML = `
-    <div class="stat-card"><div class="stat-label">Total books</div><div class="stat-value">${col.length}</div></div>
-    <div class="stat-card"><div class="stat-label">Read</div><div class="stat-value">${read}</div><div class="stat-sub">${pct}%</div></div>
-    <div class="stat-card"><div class="stat-label">Reading now</div><div class="stat-value">${col.filter(b=>b.status==='reading').length}</div></div>
-    <div class="stat-card"><div class="stat-label">Lent out</div><div class="stat-value">${col.filter(b=>b.lent).length}</div></div>
-    <div class="stat-card"><div class="stat-label">Wishlist</div><div class="stat-value">${books.filter(b=>b.wishlist).length}</div></div>`;
+  const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
+  set('count-collection', col.length);
+  set('count-lent', col.filter(b=>b.lent).length);
+  set('count-wishlist', books.filter(b=>b.wishlist).length);
 }
 function render() {
   renderTopStats();
@@ -660,10 +816,11 @@ function render() {
   else if (currentTab==='wishlist') renderWishlist();
   else if (currentTab==='stats') renderStats();
   else if (currentTab === 'recommendations') renderRecommendations();
+  else if (currentTab === 'pending') renderPendingRequests();
 }
 function switchTab(tab,el) {
   currentTab=tab;
-  ['collection','lent','wishlist','recommendations','stats'].forEach(t=>document.getElementById('tab-'+t).style.display=t===tab?'block':'none');
+  ['collection','lent','wishlist','recommendations','pending','stats'].forEach(t=>document.getElementById('tab-'+t).style.display=t===tab?'block':'none');
   document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
   el.classList.add('active'); render();
 }
@@ -769,6 +926,8 @@ function openModal(mode,id) {
         <option value="read" ${b.status==='read'?'selected':''}>Read</option>
         <option value="recommendation" ${b.status==='recommendation'?'selected':''}>Recommended</option>
       </select></div>
+      <div class="fg"><label>Finished date (for Read books)</label>
+        <input type="date" id="m-finished" value="${b.finishedDate||''}"></div>
       <div class="fg"><label>Notes</label>
         <textarea id="m-notes" placeholder="הערות אישיות...">${b.notes||''}</textarea></div>`:''}
       <div class="modal-actions">
@@ -900,6 +1059,14 @@ async function submitBorrowRequest(bookId) {
       throw new Error(`Form HTTP error: ${response.status} ${errorText}`.trim());
     }
 
+    // Also store it for the owner's pending-requests list (best effort).
+    fetch('/.netlify/functions/borrow-request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ book_id: book.id, book_title: book.title || '',
+        requester_name: name, contact: normalizedContact, message: msg })
+    }).catch(() => {});
+
     status.style.color='#27500A';
     status.textContent='Request sent successfully. I will get your details by email.';
     setTimeout(closeModal, 2200);
@@ -984,11 +1151,15 @@ async function saveBook() {
   const isWishlist = modalMode==='wishlist'&&!editingId;
   const statusEl = document.getElementById('m-status');
   const notesEl = document.getElementById('m-notes');
+  const finishedEl = document.getElementById('m-finished');
+  const todayIso = new Date().toISOString().slice(0,10);
 
   if (editingId) {
     const b = books.find(x=>x.id===editingId);
     b.title=title; b.writer=writer;
+    const wasRead = b.status==='read';
     if (statusEl) b.status=statusEl.value;
+    if (finishedEl) b.finishedDate = finishedEl.value || (b.status==='read' && !wasRead ? todayIso : '');
     if (notesEl) b.notes=notesEl.value;
     if (pendingCover!==null) b.cover=pendingCover;
     else if (!b.cover) b.cover = await fetchCover(title,writer);
@@ -997,6 +1168,7 @@ async function saveBook() {
     const cover = pendingCover!==null ? pendingCover : await fetchCover(title,writer);
     const book = { id:Date.now(), title, writer,
       status:statusEl?statusEl.value:'want', notes:notesEl?notesEl.value:'',
+      finishedDate:(finishedEl&&finishedEl.value)||(statusEl&&statusEl.value==='read'?todayIso:''),
       cover, lent:false, lentTo:'', lentDate:'', wishlist:isWishlist };
     books.push(book);
     await persistSave(book);

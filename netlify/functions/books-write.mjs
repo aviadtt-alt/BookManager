@@ -16,7 +16,7 @@ function verifyToken(token, secret) {
   } catch { return false; }
 }
 
-const FIELDS = ['id','title','writer','status','notes','cover','lent','lent_to','lent_date','wishlist','recommended_by'];
+const FIELDS = ['id','title','writer','status','notes','cover','lent','lent_to','lent_date','wishlist','recommended_by','finished_date'];
 
 export default async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
@@ -45,6 +45,14 @@ export default async (req) => {
       method: 'POST',
       headers: { ...headers, Prefer: 'resolution=merge-duplicates' },
       body: JSON.stringify(row),
+    });
+  } else if (body.action === 'list-requests') {
+    res = await fetch(`${url}/rest/v1/borrow_requests?select=*&order=created_at.asc`, { headers });
+    if (!res.ok) return Response.json({ error: `Load failed (${res.status}).` }, { status: 502 });
+    return Response.json({ ok: true, requests: await res.json() });
+  } else if (body.action === 'delete-request' && body.id != null) {
+    res = await fetch(`${url}/rest/v1/borrow_requests?id=eq.${encodeURIComponent(body.id)}`, {
+      method: 'DELETE', headers,
     });
   } else if (body.action === 'delete' && body.id != null) {
     res = await fetch(`${url}/rest/v1/books?id=eq.${encodeURIComponent(body.id)}`, {
