@@ -1009,10 +1009,35 @@ async function confirmDeleteBook() {
   books = books.filter(b=>b.id!==id);
   await persistDelete(id); render();
 }
-async function lendBook(id) {
+let pendingLendId = null;
+function lendBook(id) {
   if (!isOwner) return;
-  const name = prompt('Lend to whom?'); if (!name) return;
   const b = books.find(x=>x.id===id);
+  pendingLendId = id;
+  document.getElementById('modal-root').innerHTML =
+    `<div class="modal-overlay" onclick="bgClose(event)"><div class="modal">
+      <h2>Lend out</h2>
+      <p id="lend-book-name" style="font-size:14px;color:var(--text-secondary);margin-bottom:.85rem"></p>
+      <div class="fg"><label>Lend to whom?</label>
+        <input id="lend-to-name" type="text" placeholder="Name"
+          onkeydown="if(event.key==='Enter')confirmLendBook()"></div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmLendBook()">Lend</button>
+      </div>
+    </div></div>`;
+  document.getElementById('lend-book-name').textContent =
+    b ? `${b.title} — ${b.writer}` : '';
+  setTimeout(()=>document.getElementById('lend-to-name')?.focus(), 50);
+}
+async function confirmLendBook() {
+  if (!isOwner || pendingLendId===null) return;
+  const name = document.getElementById('lend-to-name').value.trim();
+  if (!name) return;
+  const b = books.find(x=>x.id===pendingLendId);
+  pendingLendId = null;
+  closeModal();
+  if (!b) return;
   b.lent=true; b.lentTo=name; b.lentDate=new Date().toISOString().slice(0,10);
   await persistSave(b); render();
 }
