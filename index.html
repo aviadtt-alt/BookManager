@@ -111,6 +111,7 @@ body{background:var(--bg-tertiary);min-height:100vh;font-family:var(--sans);colo
 .pending-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:.5rem 0;border-top:.5px solid var(--border-faint);font-size:13px}
 .pending-row:first-of-type{border-top:none}
 .pending-main{flex:1 1 240px}
+.pending-cover{width:44px;height:66px;object-fit:cover;border-radius:4px;flex-shrink:0;background:var(--bg-tertiary)}
 .pending-sub{color:var(--text-secondary);font-size:12px}
 .section-label{font-size:12px;font-weight:500;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.05em;margin:1.25rem 0 .6rem}
 .chart-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px}
@@ -570,13 +571,24 @@ function renderPendingRequests() {
       (r.contact ? ' · ' + r.contact : '') + (when ? ' · ' + when : '') +
       (r.message ? ' · "' + r.message + '"' : '');
     main.append(title, sub);
+    const bk = books.find(x => x.id === r.book_id) ||
+               books.find(x => x.title === r.book_title && !x.wishlist);
+    let coverEl;
+    if (bk && bk.cover) {
+      coverEl = document.createElement('img');
+      coverEl.className = 'pending-cover'; coverEl.src = bk.cover; coverEl.alt = '';
+      coverEl.loading = 'lazy';
+    } else {
+      coverEl = document.createElement('div');
+      coverEl.className = 'pending-cover';
+    }
     const lend = document.createElement('button');
     lend.className = 'btn btn-sm btn-primary'; lend.textContent = 'Mark as lent';
     lend.onclick = () => fulfillRequest(r.id);
     const dismiss = document.createElement('button');
     dismiss.className = 'btn btn-sm btn-ghost'; dismiss.textContent = 'Dismiss';
     dismiss.onclick = () => dismissRequest(r.id);
-    row.append(main, lend, dismiss);
+    row.append(coverEl, main, lend, dismiss);
     inner.appendChild(row);
   }
 }
