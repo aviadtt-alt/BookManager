@@ -230,7 +230,6 @@ body{background:var(--bg-tertiary);min-height:100vh;font-family:var(--sans);colo
    ══════════════════════════════════════════════════════ */
 const SUPABASE_URL     = 'https://aqakiocbmsbkrbzcvikw.supabase.co';  // 'https://xxxx.supabase.co'
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFxYWtpb2NibXNia3JiemN2aWt3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2MTU3NTUsImV4cCI6MjA5MjE5MTc1NX0.dEkTWy9gjkpi2F9BgdL2mA0xRxmqeEP_tgAVilNsCWo'; // anon/public key
-const OWNER_PASSWORD   = 'a1v9i8a7d';  // your secret password
 const OWNER_EMAIL      = 'aviadtt@gmail.com';
 
 /* ══════════════════════════════════════════════════════ */
@@ -269,12 +268,12 @@ function initSupabase() {
 }
 function showSetupBanner() {
   const b = document.getElementById('setup-banner'); b.style.display = 'block';
-  b.innerHTML = `<strong>Setup required</strong> — fill in SUPABASE_URL, SUPABASE_ANON_KEY and OWNER_PASSWORD at the top of this file, then host it online.<br>
+  b.innerHTML = `<strong>Setup required</strong> — fill in SUPABASE_URL and SUPABASE_ANON_KEY at the top of this file, and set OWNER_PASSWORD, OWNER_SESSION_SECRET, SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY as Netlify environment variables, then host it online.<br>
     Create a free Supabase project at <a href="https://supabase.com" target="_blank" style="color:inherit">supabase.com</a> and run this SQL:<br>
     <code>create table books (id bigint primary key, title text, writer text, status text, notes text, cover text, lent boolean default false, lent_to text, lent_date text, wishlist boolean default false, created_at timestamptz default now());</code><br>
     <code>alter table books enable row level security;</code><br>
     <code>create policy "public read" on books for select using (true);</code><br>
-    <code>create policy "anon write" on books for all using (true) with check (true);</code><br>
+    <em>Writes go through the Netlify functions with the service-role key; the anon key stays read-only.</em><br>
     <em>Until configured, data saves in this browser only.</em>`;
 }
 async function loadFromSupabase() {
@@ -284,14 +283,22 @@ async function loadFromSupabase() {
     books = (data||[]).map(dbToBook); render();
   } catch(e) { console.warn('Supabase load failed:', e); loadFromLocalStorage(); }
 }
-async function saveToSupabase(book) {
-  const { error } = await db.from('books').upsert(bookToDb(book));
-  if (error) throw error;
+async function booksWrite(payload) {
+  const token = sessionStorage.getItem('owner-token') || '';
+  const res = await fetch('/.netlify/functions/books-write', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) {
+    let msg = 'Save failed (' + res.status + ').';
+    try { msg = (await res.json()).error || msg; } catch(e) {}
+    if (res.status === 401) { logout(); }
+    throw new Error(msg);
+  }
 }
-async function deleteFromSupabase(id) {
-  const { error } = await db.from('books').delete().eq('id', id);
-  if (error) throw error;
-}
+async function saveToSupabase(book) { await booksWrite({ action: 'upsert', book: bookToDb(book) }); }
+async function deleteFromSupabase(id) { await booksWrite({ action: 'delete', id }); }
 function bookToDb(b) {
   return { id:b.id, title:b.title, writer:b.writer, status:b.status, notes:b.notes,
     cover:b.cover||null, lent:b.lent, lent_to:b.lentTo, lent_date:b.lentDate, wishlist:b.wishlist, recommended_by: b.recommendedBy };
@@ -466,7 +473,7 @@ async function fetchCover(title, writer) {
 }
 
 /* ── Auth ── */
-function checkOwnerSession() { isOwner = sessionStorage.getItem('owner') === 'true'; updateAuthUI(); }
+function checkOwnerSession() { isOwner = !!sessionStorage.getItem('owner-token'); updateAuthUI(); }
 function updateAuthUI() {
   const oa = document.getElementById('owner-actions');
   const aa = document.getElementById('auth-area');
@@ -479,7 +486,7 @@ function updateAuthUI() {
   }
   render();
 }
-function logout() { sessionStorage.removeItem('owner'); isOwner = false; updateAuthUI(); }
+function logout() { sessionStorage.removeItem('owner-token'); isOwner = false; updateAuthUI(); }
 
 /* ── Status badge ── */
 function statusBadge(s) {
@@ -835,11 +842,25 @@ function netlifyFormEndpoint() {
   return window.location.pathname || '/';
 }
 
-function doLogin() {
+async function doLogin() {
   const pw = (document.getElementById('pw-input').value||'').trim();
-  if (!OWNER_PASSWORD) { document.getElementById('login-error').textContent='No password set in file.'; return; }
-  if (pw===OWNER_PASSWORD) { isOwner=true; sessionStorage.setItem('owner','true'); closeModal(); updateAuthUI(); }
-  else { document.getElementById('login-error').textContent='Incorrect password.'; document.getElementById('pw-input').value=''; document.getElementById('pw-input').focus(); }
+  const err = document.getElementById('login-error');
+  try {
+    const res = await fetch('/.netlify/functions/owner-auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.token) {
+      sessionStorage.setItem('owner-token', data.token);
+      isOwner = true; closeModal(); updateAuthUI();
+    } else {
+      err.textContent = data.error || 'Incorrect password.';
+      document.getElementById('pw-input').value='';
+      document.getElementById('pw-input').focus();
+    }
+  } catch(e) { err.textContent = 'Could not reach the login service.'; }
 }
 
 /* ── Borrow request ── */
