@@ -16,7 +16,7 @@ function verifyToken(token, secret) {
   } catch { return false; }
 }
 
-const FIELDS = ['id','title','writer','status','notes','cover','lent','lent_to','lent_date','wishlist','recommended_by'];
+const FIELDS = ['id','title','writer','status','notes','cover','lent','lent_to','lent_date','wishlist','recommended_by','finished_date'];
 
 export default async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });

@@ -325,11 +325,11 @@ async function saveToSupabase(book) { await booksWrite({ action: 'upsert', book:
 async function deleteFromSupabase(id) { await booksWrite({ action: 'delete', id }); }
 function bookToDb(b) {
   return { id:b.id, title:b.title, writer:b.writer, status:b.status, notes:b.notes,
-    cover:b.cover||null, lent:b.lent, lent_to:b.lentTo, lent_date:b.lentDate, wishlist:b.wishlist, recommended_by: b.recommendedBy };
+    cover:b.cover||null, lent:b.lent, lent_to:b.lentTo, lent_date:b.lentDate, wishlist:b.wishlist, recommended_by: b.recommendedBy, finished_date: b.finishedDate||null };
 }
 function dbToBook(r) {
   return { id:r.id, title:r.title, writer:r.writer, status:r.status, notes:r.notes||'',
-    cover:r.cover||null, lent:r.lent||false, lentTo:r.lent_to||'', lentDate:r.lent_date||'', wishlist:r.wishlist||false, recommendedBy: r.recommended_by || '' };
+    cover:r.cover||null, lent:r.lent||false, lentTo:r.lent_to||'', lentDate:r.lent_date||'', wishlist:r.wishlist||false, recommendedBy: r.recommended_by || '', finishedDate: r.finished_date||'' };
 }
 const LS_KEY = 'bookshelf_v6';
 function loadFromLocalStorage() {
@@ -613,10 +613,17 @@ async function dismissRequest(reqId) {
 }
 
 /* ── Status badge ── */
-function statusBadge(s) {
+function fmtDate(iso) {
+  if (!iso) return '';
+  const [y,m,d] = String(iso).slice(0,10).split('-');
+  return d && m && y ? `${d}/${m}/${y}` : iso;
+}
+function statusBadge(s, b) {
   const map = { read:['badge-read','Read'], reading:['badge-reading','Reading'], want:['badge-want','Unread'] };
   const [cls,label] = map[s]||['',''];
-  return `<span class="badge ${cls}">${label}</span>`;
+  const tip = (s==='read' && b && b.finishedDate)
+    ? ` title="Finished ${fmtDate(b.finishedDate)}" style="cursor:help"` : '';
+  return `<span class="badge ${cls}"${tip}>${label}</span>`;
 }
 
 /* ── Book card ── */
@@ -646,7 +653,15 @@ function coverHtml(b) {
 
 /* ── Book card ── */
 function bookCard(b) {
-  const lentInfo = b.lent ? `<div class="lent-info">Lent to <strong>${b.lentTo}</strong>${b.lentDate?' &middot; '+b.lentDate:''}</div>` : '';
+  let lentAge = '';
+  if (b.lent && b.lentDate) {
+    const days = Math.floor((Date.now() - new Date(b.lentDate+'T00:00:00')) / 86400000);
+    if (days >= 0) {
+      const label = days === 0 ? 'today' : days === 1 ? '1 day' : days + ' days';
+      lentAge = ` &middot; <span${days > 60 ? ' style="color:#B45309;font-weight:600"' : ''}>${label} out</span>`;
+    }
+  }
+  const lentInfo = b.lent ? `<div class="lent-info">Lent to <strong>${b.lentTo}</strong>${b.lentDate?' &middot; '+fmtDate(b.lentDate):''}${lentAge}</div>` : '';
   const recInfo = b.recommendedBy ? `<div class="lent-info">Recommended by: <strong>${b.recommendedBy}</strong></div>` : '';
 
   const borrowBtn = (!b.wishlist && b.status !== 'recommendation')
@@ -671,7 +686,7 @@ function bookCard(b) {
   } else if (b.status === 'recommendation') {
     badgeHtml = '<span class="badge badge-reading">Recommendation</span>';
   } else {
-    badgeHtml = statusBadge(b.status);
+    badgeHtml = statusBadge(b.status, b);
   }
 
   const hebrewMeta = /[\u0590-\u05FF]/.test((b.title||'') + (b.writer||''));
@@ -735,7 +750,7 @@ function renderCollection() {
     : '<div class="empty">No books found.</div>';
 }
 function renderLent() {
-  const lent = books.filter(b => b.lent);
+  const lent = books.filter(b => b.lent).sort((a,b)=>(a.lentDate||'9999').localeCompare(b.lentDate||'9999'));
   document.getElementById('lent-list').innerHTML = lent.length
     ? `<div class="book-grid">${lent.map(bookCard).join('')}</div>`
     : '<div class="empty">No books currently lent out.</div>';
@@ -891,6 +906,8 @@ function openModal(mode,id) {
         <option value="read" ${b.status==='read'?'selected':''}>Read</option>
         <option value="recommendation" ${b.status==='recommendation'?'selected':''}>Recommended</option>
       </select></div>
+      <div class="fg"><label>Finished date (for Read books)</label>
+        <input type="date" id="m-finished" value="${b.finishedDate||''}"></div>
       <div class="fg"><label>Notes</label>
         <textarea id="m-notes" placeholder="הערות אישיות...">${b.notes||''}</textarea></div>`:''}
       <div class="modal-actions">
@@ -1114,11 +1131,15 @@ async function saveBook() {
   const isWishlist = modalMode==='wishlist'&&!editingId;
   const statusEl = document.getElementById('m-status');
   const notesEl = document.getElementById('m-notes');
+  const finishedEl = document.getElementById('m-finished');
+  const todayIso = new Date().toISOString().slice(0,10);
 
   if (editingId) {
     const b = books.find(x=>x.id===editingId);
     b.title=title; b.writer=writer;
+    const wasRead = b.status==='read';
     if (statusEl) b.status=statusEl.value;
+    if (finishedEl) b.finishedDate = finishedEl.value || (b.status==='read' && !wasRead ? todayIso : '');
     if (notesEl) b.notes=notesEl.value;
     if (pendingCover!==null) b.cover=pendingCover;
     else if (!b.cover) b.cover = await fetchCover(title,writer);
@@ -1127,6 +1148,7 @@ async function saveBook() {
     const cover = pendingCover!==null ? pendingCover : await fetchCover(title,writer);
     const book = { id:Date.now(), title, writer,
       status:statusEl?statusEl.value:'want', notes:notesEl?notesEl.value:'',
+      finishedDate:(finishedEl&&finishedEl.value)||(statusEl&&statusEl.value==='read'?todayIso:''),
       cover, lent:false, lentTo:'', lentDate:'', wishlist:isWishlist };
     books.push(book);
     await persistSave(book);
