@@ -672,7 +672,7 @@ function bookCard(b) {
       lentAge = ` &middot; <span${days > 60 ? ' style="color:#B45309;font-weight:600"' : ''}>${label} out</span>`;
     }
   }
-  const lentInfo = b.lent ? `<div class="lent-info">Lent to <strong>${b.lentTo}</strong>${b.lentDate?' &middot; '+fmtDate(b.lentDate):''}${lentAge}</div>` : '';
+  const lentInfo = b.lent ? `<div class="lent-info">Lent to <strong><bdi>${b.lentTo}</bdi></strong>${b.lentDate?' &middot; '+fmtDate(b.lentDate):''}${lentAge}</div>` : '';
   const recInfo = b.recommendedBy ? `<div class="lent-info">Recommended by: <strong>${b.recommendedBy}</strong></div>` : '';
 
   const borrowBtn = (!b.wishlist && b.status !== 'recommendation')
