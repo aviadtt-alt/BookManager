@@ -613,10 +613,20 @@ async function dismissRequest(reqId) {
 }
 
 /* ── Status badge ── */
+function parseBookDate(v) {
+  if (!v) return null;
+  const s = String(v).trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return new Date(+m[1], +m[2]-1, +m[3]);
+  m = s.match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{2,4})$/);
+  if (m) { let y = +m[3]; if (y < 100) y += 2000; return new Date(y, +m[2]-1, +m[1]); }
+  return null;
+}
 function fmtDate(iso) {
-  if (!iso) return '';
-  const [y,m,d] = String(iso).slice(0,10).split('-');
-  return d && m && y ? `${d}/${m}/${y}` : iso;
+  const d = parseBookDate(iso);
+  if (!d) return iso || '';
+  const p = n => String(n).padStart(2,'0');
+  return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`;
 }
 function statusBadge(s, b) {
   const map = { read:['badge-read','Read'], reading:['badge-reading','Reading'], want:['badge-want','Unread'] };
@@ -655,7 +665,8 @@ function coverHtml(b) {
 function bookCard(b) {
   let lentAge = '';
   if (b.lent && b.lentDate) {
-    const days = Math.floor((Date.now() - new Date(b.lentDate+'T00:00:00')) / 86400000);
+    const lentAt = parseBookDate(b.lentDate);
+    const days = lentAt ? Math.floor((Date.now() - lentAt) / 86400000) : -1;
     if (days >= 0) {
       const label = days === 0 ? 'today' : days === 1 ? '1 day' : days + ' days';
       lentAge = ` &middot; <span${days > 60 ? ' style="color:#B45309;font-weight:600"' : ''}>${label} out</span>`;
