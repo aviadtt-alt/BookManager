@@ -58,8 +58,10 @@ body{background:var(--bg-tertiary);min-height:100vh;font-family:var(--sans);colo
 .tabs{display:flex;border-bottom:.5px solid var(--border-faint);margin-bottom:1rem;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 .tab{flex:0 0 auto;white-space:nowrap;padding:8px 16px;font-size:14px;cursor:pointer;color:var(--text-secondary);border-bottom:2px solid transparent;background:none;border-top:none;border-left:none;border-right:none}
 .tab.active{color:var(--text-primary);border-bottom-color:var(--text-primary);font-weight:500}
-.tab-count{display:inline-block;min-width:20px;padding:1px 6px;margin-left:6px;border-radius:999px;background:var(--bg-tertiary);color:var(--text-secondary);font-size:11px;font-weight:600;text-align:center;vertical-align:1px}
-.tab.active .tab-count{background:var(--text-primary);color:var(--bg-primary)}
+.tab-count{margin-left:5px;color:var(--text-tertiary);font-size:12px;font-weight:400}
+.tab-count::before{content:"("}
+.tab-count::after{content:")"}
+.tab-count:empty{display:none}
 /* Book grid — cover layout */
 .book-grid {
   display: grid;
