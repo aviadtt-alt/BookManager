@@ -258,7 +258,7 @@ const OWNER_EMAIL      = 'aviadtt@gmail.com';
 
 /* ══════════════════════════════════════════════════════ */
 
-let db = null, isOwner = false, books = [], currentTab = 'collection', csvFileContent = null;
+let db = null, isOwner = false, books = [], currentTab = 'collection', csvFileContent = null, booksLoaded = false;
 let pendingCover = null, coverFetchTimer = null;
 
 /* ── Theme Toggle Logic ── */
@@ -304,7 +304,7 @@ async function loadFromSupabase() {
   try {
     const { data, error } = await db.from('books').select('*').order('id');
     if (error) throw error;
-    books = (data||[]).map(dbToBook); render();
+    books = (data||[]).map(dbToBook); booksLoaded = true; render();
   } catch(e) { console.warn('Supabase load failed:', e); loadFromLocalStorage(); }
 }
 async function booksWrite(payload) {
@@ -334,7 +334,7 @@ function dbToBook(r) {
 const LS_KEY = 'bookshelf_v6';
 function loadFromLocalStorage() {
   try { const d = localStorage.getItem(LS_KEY); if (d) books = JSON.parse(d); } catch(e) {}
-  render();
+  booksLoaded = true; render();
 }
 function saveToLocalStorage() { try { localStorage.setItem(LS_KEY, JSON.stringify(books)); } catch(e) {} }
 async function persistSave(book) { if (db) await saveToSupabase(book); else saveToLocalStorage(); }
@@ -745,7 +745,16 @@ function sortBooksForCollection(list, sortBy) {
   return items;
 }
 
+function skeletonHtml() {
+  return '<div class="book-grid" aria-label="Loading books">' +
+    '<div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div>'.repeat(12) +
+    '</div>';
+}
 function renderCollection() {
+  if (!booksLoaded) {
+    document.getElementById('book-list').innerHTML = skeletonHtml();
+    return;
+  }
   const q = document.getElementById('search').value.toLowerCase();
   const fs = document.getElementById('filterStatus').value;
   const sortBy = document.getElementById('sortBy')?.value || 'title';
