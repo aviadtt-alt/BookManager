@@ -669,10 +669,10 @@ function bookCard(b) {
     const days = lentAt ? Math.floor((Date.now() - lentAt) / 86400000) : -1;
     if (days >= 0) {
       const label = days === 0 ? 'today' : days === 1 ? '1 day' : days + ' days';
-      lentAge = ` &middot; <span${days > 60 ? ' style="color:#B45309;font-weight:600"' : ''}>${label} out</span>`;
+      lentAge = ` &middot; <span dir="ltr"${days > 60 ? ' style="color:#B45309;font-weight:600"' : ''}>${label} out</span>`;
     }
   }
-  const lentInfo = b.lent ? `<div class="lent-info">Lent to <strong><bdi>${b.lentTo}</bdi></strong>${b.lentDate?' &middot; '+fmtDate(b.lentDate):''}${lentAge}</div>` : '';
+  const lentInfo = b.lent ? `<div class="lent-info" dir="ltr">Lent to <strong><bdi>${b.lentTo}</bdi></strong>${b.lentDate?'<br><span dir="ltr">'+fmtDate(b.lentDate)+lentAge+'</span>':''}</div>` : '';
   const recInfo = b.recommendedBy ? `<div class="lent-info">Recommended by: <strong>${b.recommendedBy}</strong></div>` : '';
 
   const borrowBtn = (!b.wishlist && b.status !== 'recommendation')
@@ -761,7 +761,7 @@ function renderCollection() {
     : '<div class="empty">No books found.</div>';
 }
 function renderLent() {
-  const lent = books.filter(b => b.lent).sort((a,b)=>(a.lentDate||'9999').localeCompare(b.lentDate||'9999'));
+  const lent = books.filter(b => b.lent).sort((a,b)=>((parseBookDate(a.lentDate)||new Date(8640000000000000))-(parseBookDate(b.lentDate)||new Date(8640000000000000))));
   document.getElementById('lent-list').innerHTML = lent.length
     ? `<div class="book-grid">${lent.map(bookCard).join('')}</div>`
     : '<div class="empty">No books currently lent out.</div>';
