@@ -31,9 +31,10 @@ export default async (req) => {
   let body;
   try { body = await req.json(); } catch { return Response.json({ error: 'Bad request.' }, { status: 400 }); }
 
+  // Works with both legacy service_role JWTs and new sb_secret_ keys:
+  // the key goes in the apikey header only.
   const headers = {
     apikey: key,
-    Authorization: `Bearer ${key}`,
     'Content-Type': 'application/json',
   };
   let res;
