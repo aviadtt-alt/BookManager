@@ -46,6 +46,14 @@ export default async (req) => {
       headers: { ...headers, Prefer: 'resolution=merge-duplicates' },
       body: JSON.stringify(row),
     });
+  } else if (body.action === 'list-requests') {
+    res = await fetch(`${url}/rest/v1/borrow_requests?select=*&order=created_at.asc`, { headers });
+    if (!res.ok) return Response.json({ error: `Load failed (${res.status}).` }, { status: 502 });
+    return Response.json({ ok: true, requests: await res.json() });
+  } else if (body.action === 'delete-request' && body.id != null) {
+    res = await fetch(`${url}/rest/v1/borrow_requests?id=eq.${encodeURIComponent(body.id)}`, {
+      method: 'DELETE', headers,
+    });
   } else if (body.action === 'delete' && body.id != null) {
     res = await fetch(`${url}/rest/v1/books?id=eq.${encodeURIComponent(body.id)}`, {
       method: 'DELETE', headers,
