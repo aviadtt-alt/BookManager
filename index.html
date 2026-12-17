@@ -203,12 +203,12 @@ body{background:var(--bg-tertiary);min-height:100vh;font-family:var(--sans);colo
 <div id="setup-banner" class="setup-banner" style="display:none"></div>
 <div class="stats-grid" id="stats-grid"></div>
 
-<div id="pending-requests"></div>
 <div class="tabs">
   <button class="tab active" onclick="switchTab('collection',this)">Collection<span class="tab-count" id="count-collection"></span></button>
   <button class="tab" onclick="switchTab('lent',this)">Lent out<span class="tab-count" id="count-lent"></span></button>
   <button class="tab" onclick="switchTab('wishlist',this)">Wishlist<span class="tab-count" id="count-wishlist"></span></button>
   <button class="tab" onclick="switchTab('recommendations',this)">Recommendations</button>
+  <button class="tab" id="tab-btn-pending" style="display:none" onclick="switchTab('pending',this)">Pending<span class="tab-count" id="count-pending"></span></button>
   <button class="tab" onclick="switchTab('stats',this)">Statistics</button>
 </div>
 
@@ -232,6 +232,7 @@ body{background:var(--bg-tertiary);min-height:100vh;font-family:var(--sans);colo
 <div id="tab-lent" style="display:none"><div id="lent-list"></div></div>
 <div id="tab-wishlist" style="display:none"><div id="wishlist-list"></div></div>
 <div id="tab-recommendations" style="display:none"><div id="recommendations-list"></div></div>
+<div id="tab-pending" style="display:none"><div id="pending-requests"></div></div>
 <div id="tab-stats" style="display:none"><div id="stats-content"></div></div>
 <div id="modal-root"></div>
 <form name="borrow-request" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" hidden>
@@ -526,7 +527,7 @@ async function ownerAction(payload) {
 }
 async function loadPendingRequests() {
   const box = document.getElementById('pending-requests');
-  if (!isOwner) { pendingRequests = []; if (box) box.innerHTML = ''; return; }
+  if (!isOwner) { pendingRequests = []; renderPendingRequests(); return; }
   try {
     const data = await ownerAction({ action: 'list-requests' });
     pendingRequests = data.requests || [];
@@ -536,7 +537,24 @@ async function loadPendingRequests() {
 function renderPendingRequests() {
   const box = document.getElementById('pending-requests');
   if (!box) return;
-  if (!isOwner || !pendingRequests.length) { box.innerHTML = ''; return; }
+  const tabBtn = document.getElementById('tab-btn-pending');
+  if (tabBtn) tabBtn.style.display = isOwner ? '' : 'none';
+  const cnt = document.getElementById('count-pending');
+  if (cnt) cnt.textContent = pendingRequests.length || '';
+  if (!isOwner) {
+    box.innerHTML = '';
+    if (currentTab === 'pending') {
+      document.getElementById('tab-pending').style.display = 'none';
+      document.getElementById('tab-collection').style.display = 'block';
+      currentTab = 'collection';
+      document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active', i===0));
+    }
+    return;
+  }
+  if (!pendingRequests.length) {
+    box.innerHTML = '<div class="empty">No pending borrow requests.</div>';
+    return;
+  }
   box.innerHTML = '<div class="pending-box"><h3>Pending borrow requests (' + pendingRequests.length + ')</h3></div>';
   const inner = box.firstElementChild;
   for (const r of pendingRequests) {
@@ -753,7 +771,7 @@ function render() {
 }
 function switchTab(tab,el) {
   currentTab=tab;
-  ['collection','lent','wishlist','recommendations','stats'].forEach(t=>document.getElementById('tab-'+t).style.display=t===tab?'block':'none');
+  ['collection','lent','wishlist','recommendations','pending','stats'].forEach(t=>document.getElementById('tab-'+t).style.display=t===tab?'block':'none');
   document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
   el.classList.add('active'); render();
 }
