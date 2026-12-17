@@ -44,6 +44,11 @@ body{background:var(--bg-tertiary);min-height:100vh;font-family:var(--sans);colo
 .stat-value{font-size:20px;font-weight:500}
 .stat-sub{font-size:11px;color:var(--text-tertiary);margin-top:2px}
 .controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+.search-wrap{position:relative;flex:2.2 1 260px;display:flex}
+.search-wrap input{flex:1;padding-right:34px}
+.search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:none;color:var(--text-tertiary);font-size:18px;line-height:1;cursor:pointer;padding:4px 6px;display:none}
+.search-clear:hover{color:var(--text-primary)}
+.controls select{flex:1 1 140px}
 .controls input,.controls select{flex:1;min-width:130px;font-size:14px;padding:8px 12px;border-radius:var(--radius-md);border:.5px solid var(--border-mid);background:var(--bg-primary);color:var(--text-primary)}
 .btn{padding:8px 14px;border-radius:var(--radius-md);border:.5px solid var(--border-mid);background:var(--bg-primary);color:var(--text-primary);cursor:pointer;font-size:14px;white-space:nowrap;transition:background .15s}
 .btn:hover{background:var(--bg-secondary)}
@@ -138,6 +143,11 @@ body{background:var(--bg-tertiary);min-height:100vh;font-family:var(--sans);colo
 .setup-banner code{font-family:var(--mono);font-size:11px;background:rgba(255,255,255,.6);padding:1px 5px;border-radius:4px}
 .spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--border-mid);border-top-color:var(--text-primary);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
 @keyframes spin{to{transform:rotate(360deg)}}
+.skel-card{background:var(--bg-primary);border:.5px solid var(--border-faint);border-radius:var(--radius-lg);overflow:hidden}
+.skel-cover{width:100%;aspect-ratio:2/3;background:var(--bg-tertiary);animation:skel-pulse 1.2s ease-in-out infinite}
+.skel-line{height:12px;border-radius:6px;background:var(--bg-tertiary);margin:12px 14px 0;animation:skel-pulse 1.2s ease-in-out infinite}
+.skel-line.short{width:55%;margin-bottom:16px}
+@keyframes skel-pulse{0%,100%{opacity:1}50%{opacity:.45}}
 @media (max-width: 500px) {
   .app {
     padding: 1rem 0.5rem; /* Reduce side padding so books have more room */
@@ -197,7 +207,7 @@ body{background:var(--bg-tertiary);min-height:100vh;font-family:var(--sans);colo
 
 <div id="tab-collection">
   <div class="controls">
-    <input type="text" id="search" placeholder="Search by title or writer..." oninput="render()">
+    <div class="search-wrap"><input type="text" id="search" placeholder="Search by title or author..." oninput="document.getElementById('search-clear').style.display=this.value?'block':'none';render()"><button class="search-clear" id="search-clear" title="Clear search" onclick="const i=document.getElementById('search');i.value='';this.style.display='none';render();i.focus()">&times;</button></div>
     <select id="filterStatus" onchange="render()">
       <option value="">All statuses</option>
       <option value="read">Read</option>
@@ -210,7 +220,7 @@ body{background:var(--bg-tertiary);min-height:100vh;font-family:var(--sans);colo
       <option value="status">Sort: Status</option>
     </select>
   </div>
-  <div id="book-list"></div>
+  <div id="book-list"><div class="book-grid" aria-label="Loading books"><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div><div class="skel-card"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div></div></div>
 </div>
 <div id="tab-lent" style="display:none"><div id="lent-list"></div></div>
 <div id="tab-wishlist" style="display:none"><div id="wishlist-list"></div></div>
